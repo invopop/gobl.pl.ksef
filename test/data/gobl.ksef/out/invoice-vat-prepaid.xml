@@ -58,8 +58,11 @@
       <P_7>Office Paper Shredder Model X</P_7>
       <P_8A>HUR</P_8A>
       <P_8B>1.0000</P_8B>
+      <P_9A>252.02439024</P_9A>
       <P_9B>309.9900</P_9B>
+      <P_11>252.02</P_11>
       <P_11A>309.99</P_11A>
+      <P_11Vat>57.97</P_11Vat>
       <P_12>23</P_12>
     </FaWiersz>
     <FaWiersz>
@@ -67,8 +70,11 @@
       <P_7>SMS Notification Service</P_7>
       <P_8A>HUR</P_8A>
       <P_8B>1.0000</P_8B>
+      <P_9A>0.80487805</P_9A>
       <P_9B>0.9900</P_9B>
+      <P_11>0.80</P_11>
       <P_11A>0.99</P_11A>
+      <P_11Vat>0.19</P_11Vat>
       <P_12>23</P_12>
     </FaWiersz>
     <FaWiersz>
@@ -76,8 +82,11 @@
       <P_7>Next Business Day Courier Delivery</P_7>
       <P_8A>HUR</P_8A>
       <P_8B>1.0000</P_8B>
+      <P_9A>8.93495935</P_9A>
       <P_9B>10.9900</P_9B>
+      <P_11>8.93</P_11>
       <P_11A>10.99</P_11A>
+      <P_11Vat>2.06</P_11Vat>
       <P_12>23</P_12>
     </FaWiersz>
     <Platnosc>

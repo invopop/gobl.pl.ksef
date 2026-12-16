@@ -61,27 +61,31 @@ type Line struct {
 // and emits gross fields (P_9B/P_11A, art. 106e(7)-(8)) for gross-priced
 // invoices.
 func NewLines(lines []*bill.Line) []*Line {
-	return newLines(lines, false, false)
+	return newLines(lines, false, false, favatMaxSubunits)
 }
 
 // NewLinesForInvoice generates KSeF lines from a GOBL invoice, choosing
 // between net (P_9A/P_11) and gross (P_9B/P_11A) line fields based on
 // invoice.Tax.PricesInclude.
 func NewLinesForInvoice(invoice *bill.Invoice) []*Line {
-	return newLines(invoice.Lines, invoicePricesIncludeVAT(invoice), isCreditNote(invoice))
+	subunits := favatMaxSubunits
+	if cd := invoice.Currency.Def(); cd != nil {
+		subunits = cd.Subunits
+	}
+	return newLines(invoice.Lines, invoicePricesIncludeVAT(invoice), isCreditNote(invoice), subunits)
 }
 
-func newLines(lines []*bill.Line, pricesIncludeVAT, negate bool) []*Line {
+func newLines(lines []*bill.Line, pricesIncludeVAT, negate bool, subunits uint32) []*Line {
 	var Lines []*Line
 
 	for _, line := range lines {
-		Lines = append(Lines, newLine(line, pricesIncludeVAT, negate))
+		Lines = append(Lines, newLine(line, pricesIncludeVAT, negate, subunits))
 	}
 
 	return Lines
 }
 
-func newLine(line *bill.Line, pricesIncludeVAT, negate bool) *Line {
+func newLine(line *bill.Line, pricesIncludeVAT, negate bool, subunits uint32) *Line {
 	l := &Line{
 		LineNumber: line.Index,
 		UniqueID:   string(line.UUID),
@@ -102,6 +106,7 @@ func newLine(line *bill.Line, pricesIncludeVAT, negate bool) *Line {
 	if pricesIncludeVAT {
 		l.GrossUnitPrice = line.Item.Price.String()
 		l.GrossPriceTotal = total
+		l.setNetPrices(line, negate, subunits)
 	} else {
 		l.NetUnitPrice = line.Item.Price.String()
 		l.NetPriceTotal = total
@@ -118,6 +123,24 @@ func newLine(line *bill.Line, pricesIncludeVAT, negate bool) *Line {
 	}
 
 	return l
+}
+
+// setNetPrices adds the net price, net value and VAT (P_9A, P_11, P_11Vat) to a
+// gross-priced line. Margin scheme lines are left gross only.
+func (l *Line) setNetPrices(line *bill.Line, negate bool, subunits uint32) {
+	tc := line.Taxes.Get(tax.CategoryVAT)
+	if line.Total == nil || (tc != nil && tc.Ext.Get(favat.ExtKeyTaxCategory) == "11") {
+		return
+	}
+	price, total := *line.Item.Price, line.Total.Rescale(subunits)
+	net := total
+	if tc != nil && tc.Percent != nil && !tc.Percent.IsZero() {
+		price = price.Rescale(8).Remove(*tc.Percent) // P_9A allows 8 decimals
+		net = net.Remove(*tc.Percent)
+		l.VATAmount = signed(total.Subtract(net), negate).String()
+	}
+	l.NetUnitPrice = price.String()
+	l.NetPriceTotal = signed(net, negate).String()
 }
 
 // vatRate returns the VAT rate string and OSS tax rate string for a tax combo
