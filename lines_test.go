@@ -9,6 +9,7 @@ import (
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/catalogues/untdid"
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/tax"
@@ -318,7 +319,7 @@ func TestNewLines(t *testing.T) {
 	t.Run("emits gross fields when prices_include=VAT", func(t *testing.T) {
 		// Mews-style: GOBL invoice has tax.prices_include=VAT, so item price
 		// and line total are gross. KSeF receives them via P_9B/P_11A
-		// (art. 106e(7)-(8)) instead of the net P_9A/P_11.
+		// (art. 106e(7)-(8)), with the net P_9A/P_11 alongside.
 		price, _ := num.AmountFromString("35.00")
 		qty, _ := num.AmountFromString("1")
 		total, _ := num.AmountFromString("35.00")
@@ -349,8 +350,78 @@ func TestNewLines(t *testing.T) {
 		require.Len(t, result, 1)
 		assert.Equal(t, "35.00", result[0].GrossUnitPrice)
 		assert.Equal(t, "35.00", result[0].GrossPriceTotal)
-		assert.Empty(t, result[0].NetUnitPrice)
-		assert.Empty(t, result[0].NetPriceTotal)
+		assert.Equal(t, "28.45528455", result[0].NetUnitPrice)
+		assert.Equal(t, "28.46", result[0].NetPriceTotal)
+		assert.Equal(t, "6.54", result[0].VATAmount)
+	})
+
+	t.Run("adds net fields to gross lines by VAT treatment", func(t *testing.T) {
+		vat23 := num.NewPercentage(23, 2)
+		margin := tax.ExtensionsOf(cbc.CodeMap{favat.ExtKeyTaxCategory: "11"})
+		tests := []struct {
+			name            string
+			typ             cbc.Key
+			taxes           tax.Set
+			price, net, vat string
+		}{
+			{"credit note", bill.InvoiceTypeCreditNote, tax.Set{{Category: tax.CategoryVAT, Percent: vat23}}, "100.00000000", "-100.00", "-23.00"},
+			{"exempt", bill.InvoiceTypeStandard, tax.Set{{Category: tax.CategoryVAT}}, "123.00", "123.00", ""},
+			{"margin scheme", bill.InvoiceTypeStandard, tax.Set{{Category: tax.CategoryVAT, Percent: vat23, Ext: margin}}, "", "", ""},
+			{"no VAT", bill.InvoiceTypeStandard, nil, "123.00", "123.00", ""},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				amount := num.MakeAmount(12300, 2)
+				result := ksef.NewLinesForInvoice(&bill.Invoice{
+					Type: tt.typ,
+					Tax:  &bill.Tax{PricesInclude: tax.CategoryVAT},
+					Lines: []*bill.Line{{
+						Index:    1,
+						Quantity: num.MakeAmount(1, 0),
+						Item:     &org.Item{Name: "Item", Price: &amount},
+						Total:    &amount,
+						Taxes:    tt.taxes,
+					}},
+				})
+
+				require.Len(t, result, 1)
+				assert.Equal(t, "123.00", result[0].GrossUnitPrice)
+				assert.Equal(t, tt.price, result[0].NetUnitPrice)
+				assert.Equal(t, tt.net, result[0].NetPriceTotal)
+				assert.Equal(t, tt.vat, result[0].VATAmount)
+			})
+		}
+	})
+
+	t.Run("calculates net fields with the currency's precision", func(t *testing.T) {
+		tests := []struct {
+			currency currency.Code
+			total    num.Amount
+			net, vat string
+		}{
+			{currency.PLN, num.MakeAmount(35, 0), "28.46", "6.54"},
+			{currency.JPY, num.MakeAmount(35, 0), "28", "7"},
+			{currency.JPY, num.MakeAmount(3500, 2), "28", "7"},
+		}
+		for _, tt := range tests {
+			t.Run(tt.currency.String()+" "+tt.total.String(), func(t *testing.T) {
+				result := ksef.NewLinesForInvoice(&bill.Invoice{
+					Currency: tt.currency,
+					Tax:      &bill.Tax{PricesInclude: tax.CategoryVAT},
+					Lines: []*bill.Line{{
+						Index:    1,
+						Quantity: num.MakeAmount(1, 0),
+						Item:     &org.Item{Name: "Item", Price: &tt.total},
+						Total:    &tt.total,
+						Taxes:    tax.Set{{Category: tax.CategoryVAT, Percent: num.NewPercentage(23, 2)}},
+					}},
+				})
+
+				require.Len(t, result, 1)
+				assert.Equal(t, tt.net, result[0].NetPriceTotal)
+				assert.Equal(t, tt.vat, result[0].VATAmount)
+			})
+		}
 	})
 
 	t.Run("uses Item.Meta unit-label when set", func(t *testing.T) {

@@ -68,6 +68,7 @@ The converter handles the following invoice types and features:
 
 **Other features:**
 - Line item discounts
+- Gross-priced lines (P_9B, P_11A) also include net prices (P_9A, P_11) and, when VAT is charged, line VAT (P_11Vat). Margin scheme lines stay gross only
 - Units of measure (P_8A), see [Units](#units-of-measure-p_8a)
 - Invoice periods (P_6_Od / P_6_Do), emitted only when both dates are known
 - Amounts recalculated to the currency's precision, see [Rounding](#rounding)
