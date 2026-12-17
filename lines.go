@@ -72,7 +72,31 @@ func NewLinesForInvoice(invoice *bill.Invoice) []*Line {
 	if cd := invoice.Currency.Def(); cd != nil {
 		subunits = cd.Subunits
 	}
-	return newLines(invoice.Lines, invoicePricesIncludeVAT(invoice), isCreditNote(invoice), subunits)
+	lines := newLines(invoice.Lines, invoicePricesIncludeVAT(invoice), isCreditNote(invoice), subunits)
+	setLineCurrencyRates(lines, invoice)
+	return lines
+}
+
+// setLineCurrencyRates writes the rate to PLN (KursWaluty) on the lines of a
+// foreign currency invoice whose VAT is reported in PLN (P_14_xW). Advance
+// invoices are skipped, as they carry the rate in the header (KursWalutyZ).
+func setLineCurrencyRates(lines []*Line, invoice *bill.Invoice) {
+	xr := exchangeRateToPLN(invoice)
+	if xr == nil || isPrepaymentInvoice(invoice) {
+		return
+	}
+	rate := xr.Amount.String()
+	for i, line := range invoice.Lines {
+		if hasVATInPLN(line.Taxes.Get(tax.CategoryVAT)) {
+			lines[i].CurrencyRate = rate
+		}
+	}
+}
+
+// hasVATInPLN reports whether the tax combo has Polish VAT that foreign
+// currency invoices also report in PLN (P_14_1W to P_14_4W).
+func hasVATInPLN(tc *tax.Combo) bool {
+	return tc != nil && tc.Ext.Get(favat.ExtKeyTaxCategory).In("1", "2", "3", "4")
 }
 
 func newLines(lines []*bill.Line, pricesIncludeVAT, negate bool, subunits uint32) []*Line {

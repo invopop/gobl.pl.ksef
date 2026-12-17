@@ -1925,11 +1925,74 @@ func TestForeignCurrencyExchangeRate(t *testing.T) {
 		}
 	}
 
-	t.Run("sets KursWalutyZ from exchange rates", func(t *testing.T) {
+	price := num.MakeAmount(10000, 2)
+	total := num.MakeAmount(100000, 2)
+	line := func(index int, percent *num.Percentage, category cbc.Code) *bill.Line {
+		return &bill.Line{
+			Index:    index,
+			Quantity: num.MakeAmount(10, 0),
+			Item:     &org.Item{Name: "Item", Price: &price},
+			Total:    &total,
+			Taxes: tax.Set{
+				{
+					Category: tax.CategoryVAT,
+					Percent:  percent,
+					Ext:      tax.ExtensionsOf(cbc.CodeMap{favat.ExtKeyTaxCategory: category}),
+				},
+			},
+		}
+	}
+	withLines := func(invoiceType cbc.Code) *bill.Invoice {
+		pct0 := num.MakePercentage(0, 3)
 		inv := baseInvoice()
-		ksefInv := ksef.NewFavatInv(inv)
+		inv.Tax.Ext = tax.ExtensionsOf(cbc.CodeMap{favat.ExtKeyInvoiceType: invoiceType})
+		inv.Lines = []*bill.Line{
+			line(1, &pct23, "1"),
+			line(2, &pct8, "2"),
+			line(3, &pct0, "6.2"),
+			line(4, nil, "9"),
+			line(5, &pct23, "5"),
+		}
+		return inv
+	}
 
-		assert.Equal(t, "4.3120", ksefInv.ExchangeRate)
+	t.Run("sets KursWaluty on lines with VAT in PLN", func(t *testing.T) {
+		for _, invoiceType := range []cbc.Code{"VAT", "KOR", "ROZ", "KOR_ROZ", "UPR"} {
+			ksefInv := ksef.NewFavatInv(withLines(invoiceType))
+
+			assert.Empty(t, ksefInv.ExchangeRate, invoiceType)
+			require.Len(t, ksefInv.Lines, 5)
+			assert.Equal(t, "4.3120", ksefInv.Lines[0].CurrencyRate, invoiceType)
+			assert.Equal(t, "4.3120", ksefInv.Lines[1].CurrencyRate, invoiceType)
+			assert.Empty(t, ksefInv.Lines[2].CurrencyRate, invoiceType) // intra-community
+			assert.Empty(t, ksefInv.Lines[3].CurrencyRate, invoiceType) // reverse charge
+			assert.Empty(t, ksefInv.Lines[4].CurrencyRate, invoiceType) // OSS
+		}
+	})
+
+	t.Run("sets KursWalutyZ on advance invoices only", func(t *testing.T) {
+		for _, invoiceType := range []cbc.Code{"ZAL", "KOR_ZAL"} {
+			ksefInv := ksef.NewFavatInv(withLines(invoiceType))
+
+			assert.Equal(t, "4.3120", ksefInv.ExchangeRate, invoiceType)
+			for _, l := range ksefInv.Lines {
+				assert.Empty(t, l.CurrencyRate, invoiceType)
+			}
+		}
+	})
+
+	t.Run("does not set KursWaluty for PLN invoices or without exchange rate", func(t *testing.T) {
+		inv := withLines("VAT")
+		inv.ExchangeRates = nil
+		for _, l := range ksef.NewFavatInv(inv).Lines {
+			assert.Empty(t, l.CurrencyRate)
+		}
+
+		inv = withLines("VAT")
+		inv.Currency = currency.PLN
+		for _, l := range ksef.NewFavatInv(inv).Lines {
+			assert.Empty(t, l.CurrencyRate)
+		}
 	})
 
 	t.Run("converts standard rate tax to PLN", func(t *testing.T) {
