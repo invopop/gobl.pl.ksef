@@ -243,13 +243,11 @@ func NewFavatInv(invoice *bill.Invoice) *Inv {
 		taxes = settlementTaxTotals(invoice.Totals)
 	}
 
-	// Look for exchange rate from invoice currency to PLN
-	var xr *currency.ExchangeRate
-	if invoice.Currency != currency.PLN {
-		xr = currency.MatchExchangeRate(invoice.ExchangeRates, invoice.Currency, currency.PLN)
-		if xr != nil {
-			inv.ExchangeRate = xr.Amount.String()
-		}
+	// The rate to PLN goes in the header (KursWalutyZ) for advance invoices
+	// only; other types carry it on their lines (KursWaluty).
+	xr := exchangeRateToPLN(invoice)
+	if xr != nil && inv.isPrepaymentType() {
+		inv.ExchangeRate = xr.Amount.String()
 	}
 
 	inv.setTaxRates(taxes, xr, negate)
@@ -342,6 +340,23 @@ func invoiceNumber(series cbc.Code, code cbc.Code) string {
 
 func invoicePricesIncludeVAT(invoice *bill.Invoice) bool {
 	return invoice.Tax != nil && invoice.Tax.PricesInclude == tax.CategoryVAT
+}
+
+// exchangeRateToPLN returns the rate from the invoice currency to PLN, or nil
+// if the invoice is in PLN or has no such rate.
+func exchangeRateToPLN(invoice *bill.Invoice) *currency.ExchangeRate {
+	if invoice.Currency == currency.PLN {
+		return nil
+	}
+	return currency.MatchExchangeRate(invoice.ExchangeRates, invoice.Currency, currency.PLN)
+}
+
+// isPrepaymentInvoice returns true for advance invoice types (ZAL or KOR_ZAL).
+func isPrepaymentInvoice(invoice *bill.Invoice) bool {
+	if invoice.Tax == nil {
+		return false
+	}
+	return invoice.Tax.Ext.Get(favat.ExtKeyInvoiceType).In("ZAL", "KOR_ZAL")
 }
 
 func isCreditNote(invoice *bill.Invoice) bool {

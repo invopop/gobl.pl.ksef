@@ -72,6 +72,7 @@ The converter handles the following invoice types and features:
 - Units of measure (P_8A), see [Units](#units-of-measure-p_8a)
 - Invoice periods (P_6_Od / P_6_Do), emitted only when both dates are known
 - Amounts recalculated to the currency's precision, see [Rounding](#rounding)
+- Foreign currency invoices: with an exchange rate to PLN, VAT is also reported in PLN (P_14_xW) and the rate goes on each line with Polish VAT (KursWaluty), or in the header (KursWalutyZ) for advance invoices (ZAL/KOR_ZAL)
 - Correction/credit note references with KSeF numbers
 - Payment details: means of payment, bank accounts, due dates, advance payments
 - Additional description lines (DodatkowyOpis)

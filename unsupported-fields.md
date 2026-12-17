@@ -62,8 +62,8 @@ The following fields are now present in the structs but are not currently being 
 | --------- | ------------ | ----- |
 | `Fa>P_6` | `CompletionDate` | The date of delivery or completion of the delivery of goods or services or the date of receipt of payment, referred to in Art. 106b sec. 1(4) of the Act, if such date is specified and differs from the date of issue of the invoice.|
 | `Fa>WZ` | `WarehouseDocuments` | Warehouse document numbers (0-1000) |
-| `Fa>KursWalutyZ` | `CurrencyRateForTax` | Exchange rate for tax calculation |
 | `Fa>P_15ZK` | `AmountBeforeCorrection` | Amount before correction (for KOR_ZAL and other corrections) |
+| `Fa>KursWalutyZK` | - | Exchange rate before correction (for KOR_ZAL) |
 | `Fa>ZaliczkaCzesciowa` | `PartialAdvancePayments` | Partial advance payments data (array, 0-31) for invoices documenting receipt of multiple payments |
 | `Fa>ZaliczkaCzesciowa>P_6Z` | `PaymentDate` | Date of receiving payment |
 | `Fa>ZaliczkaCzesciowa>P_15Z` | `PaymentAmount` | Payment amount |
@@ -142,7 +142,7 @@ The following fields are now present in the structs but are not currently being 
 | `FaWiersz>P_11A` | `GrossPriceTotal` | Gross total price (for art. 106e ust. 7-8) |
 | `FaWiersz>P_11Vat` | `VATAmount` | VAT amount (for art. 106e ust. 10) |
 | `FaWiersz>P_12_Zal_15` | `Attachment15GoodsMarker` | Split payment marker (value: 1) |
-| `FaWiersz>KursWaluty` | `CurrencyRate` | Currency exchange rate for this line |
+| `FaWiersz>KursWaluty` | `CurrencyRate` | Only one rate per invoice: a different exchange rate for each line is not supported |
 
 ### Order Line Items (ZamowienieWiersz) - Extended Fields
 | XML field | Struct field | Notes |

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Faktura xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="FA (3)" wersjaSchemy="1-0E">FA</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <DataWytworzeniaFa>2026-01-01T00:00:00Z</DataWytworzeniaFa>
+    <SystemInfo>Invopop</SystemInfo>
+  </Naglowek>
+  <Podmiot1>
+    <PrefiksPodatnika>PL</PrefiksPodatnika>
+    <DaneIdentyfikacyjne>
+      <NIP>9876543210</NIP>
+      <Nazwa>Testowa Firma Sp. z o.o.</Nazwa>
+    </DaneIdentyfikacyjne>
+    <Adres>
+      <KodKraju>PL</KodKraju>
+      <AdresL1>ul. Główna 1, 00-001, Warsaw</AdresL1>
+    </Adres>
+  </Podmiot1>
+  <Podmiot2>
+    <DaneIdentyfikacyjne>
+      <NIP>9876543210</NIP>
+      <Nazwa>Klient Testowy Sp. z o.o.</Nazwa>
+    </DaneIdentyfikacyjne>
+    <Adres>
+      <KodKraju>PL</KodKraju>
+      <AdresL1>ul. Testowa 10, 30-001, Kraków</AdresL1>
+    </Adres>
+    <JST>2</JST>
+    <GV>2</GV>
+  </Podmiot2>
+  <Fa>
+    <KodWaluty>EUR</KodWaluty>
+    <P_1>2026-01-20</P_1>
+    <P_2>ZAL-002</P_2>
+    <P_13_1>5000.00</P_13_1>
+    <P_14_1>1150.00</P_14_1>
+    <P_14_1W>4958.80</P_14_1W>
+    <P_15>3075.00</P_15>
+    <KursWalutyZ>4.3120</KursWalutyZ>
+    <Adnotacje>
+      <P_16>2</P_16>
+      <P_17>2</P_17>
+      <P_18>2</P_18>
+      <P_18A>2</P_18A>
+      <Zwolnienie>
+        <P_19N>1</P_19N>
+      </Zwolnienie>
+      <NoweSrodkiTransportu>
+        <P_22N>1</P_22N>
+      </NoweSrodkiTransportu>
+      <P_23>2</P_23>
+      <PMarzy>
+        <P_PMarzyN>1</P_PMarzyN>
+      </PMarzy>
+    </Adnotacje>
+    <RodzajFaktury>ZAL</RodzajFaktury>
+    <FaWiersz>
+      <NrWierszaFa>1</NrWierszaFa>
+      <P_7>Advance Payment for Project</P_7>
+      <P_8B>1</P_8B>
+      <P_9A>5000.00</P_9A>
+      <P_11>5000.00</P_11>
+      <P_12>23</P_12>
+    </FaWiersz>
+    <Platnosc>
+      <ZnacznikZaplatyCzesciowej>1</ZnacznikZaplatyCzesciowej>
+      <ZaplataCzesciowa>
+        <KwotaZaplatyCzesciowej>3075.00</KwotaZaplatyCzesciowej>
+        <DataZaplatyCzesciowej>2026-01-20</DataZaplatyCzesciowej>
+        <FormaPlatnosci>6</FormaPlatnosci>
+      </ZaplataCzesciowa>
+    </Platnosc>
+    <WarunkiTransakcji>
+      <Zamowienia>
+        <DataZamowienia>2026-01-15</DataZamowienia>
+        <NrZamowienia>ZAM-2026-001</NrZamowienia>
+      </Zamowienia>
+    </WarunkiTransakcji>
+    <Zamowienie>
+      <WartoscZamowienia>6150.00</WartoscZamowienia>
+      <ZamowienieWiersz>
+        <NrWierszaZam>1</NrWierszaZam>
+        <P_7Z>Advance Payment for Project</P_7Z>
+        <P_8BZ>1</P_8BZ>
+        <P_9AZ>5000.00</P_9AZ>
+        <P_11NettoZ>5000.00</P_11NettoZ>
+        <P_11VatZ>1150.00</P_11VatZ>
+        <P_12Z>23</P_12Z>
+      </ZamowienieWiersz>
+    </Zamowienie>
+  </Fa>
+</Faktura>
