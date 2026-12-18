@@ -2350,3 +2350,30 @@ func TestNewFavatFooter(t *testing.T) {
 		assert.Equal(t, "Footer only", footer.Informacje[0].StopkaFaktury)
 	})
 }
+
+func TestParseCompletionDate(t *testing.T) {
+	t.Run("maps P_6 to operation date", func(t *testing.T) {
+		doc := testPrepaymentDoc()
+		doc.Inv.IssueDate = "2026-11-29"
+		doc.Inv.CompletionDate = "2026-11-28"
+		inv, err := doc.ToGOBL()
+		require.NoError(t, err)
+		require.NotNil(t, inv.OperationDate)
+		assert.Equal(t, "2026-11-28", inv.OperationDate.String())
+	})
+
+	t.Run("leaves operation date empty without P_6", func(t *testing.T) {
+		doc := testPrepaymentDoc()
+		doc.Inv.CompletionDate = ""
+		inv, err := doc.ToGOBL()
+		require.NoError(t, err)
+		assert.Nil(t, inv.OperationDate)
+	})
+
+	t.Run("rejects an invalid P_6", func(t *testing.T) {
+		doc := testPrepaymentDoc()
+		doc.Inv.CompletionDate = "28.11.2026"
+		_, err := doc.ToGOBL()
+		assert.ErrorContains(t, err, "completion date")
+	})
+}

@@ -17,6 +17,7 @@
     "type": "credit-note",
     "code": "KOR-TEST-002",
     "issue_date": "2026-03-18",
+    "op_date": "2026-03-18",
     "currency": "PLN",
     "preceding": [
       {

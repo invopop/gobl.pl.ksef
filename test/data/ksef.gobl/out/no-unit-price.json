@@ -17,6 +17,7 @@
     "type": "standard",
     "code": "FV-2026-001",
     "issue_date": "2026-02-19",
+    "op_date": "2026-02-19",
     "currency": "PLN",
     "tax": {
       "rounding": "currency",

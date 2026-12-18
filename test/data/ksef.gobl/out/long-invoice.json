@@ -17,6 +17,7 @@
     "type": "standard",
     "code": "FV/26/0000001",
     "issue_date": "2026-03-13",
+    "op_date": "2026-03-13",
     "currency": "PLN",
     "tax": {
       "prices_include": "VAT",

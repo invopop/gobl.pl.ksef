@@ -21,6 +21,7 @@
     "type": "standard",
     "code": "ZAL-001",
     "issue_date": "2026-02-20",
+    "op_date": "2026-02-20",
     "currency": "PLN",
     "tax": {
       "rounding": "currency",
