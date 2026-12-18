@@ -17,6 +17,7 @@
     "type": "standard",
     "code": "TEST/INV/001/2026/00001",
     "issue_date": "2026-03-12",
+    "op_date": "2026-03-12",
     "currency": "PLN",
     "tax": {
       "prices_include": "VAT",

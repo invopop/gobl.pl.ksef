@@ -17,6 +17,7 @@
     "type": "standard",
     "code": "SETTLE-001",
     "issue_date": "2026-05-01",
+    "op_date": "2026-05-01",
     "currency": "PLN",
     "tax": {
       "rounding": "currency",

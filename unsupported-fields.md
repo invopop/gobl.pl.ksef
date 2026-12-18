@@ -60,7 +60,6 @@ The following fields are now present in the structs but are not currently being 
 ### Invoice (Fa)
 | XML field | Struct field | Notes |
 | --------- | ------------ | ----- |
-| `Fa>P_6` | `CompletionDate` | The date of delivery or completion of the delivery of goods or services or the date of receipt of payment, referred to in Art. 106b sec. 1(4) of the Act, if such date is specified and differs from the date of issue of the invoice.|
 | `Fa>WZ` | `WarehouseDocuments` | Warehouse document numbers (0-1000) |
 | `Fa>P_15ZK` | `AmountBeforeCorrection` | Amount before correction (for KOR_ZAL and other corrections) |
 | `Fa>KursWalutyZK` | - | Exchange rate before correction (for KOR_ZAL) |

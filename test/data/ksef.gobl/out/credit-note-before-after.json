@@ -17,6 +17,7 @@
     "type": "credit-note",
     "code": "KOR-BA-001",
     "issue_date": "2026-02-17",
+    "op_date": "2026-02-09",
     "currency": "PLN",
     "preceding": [
       {

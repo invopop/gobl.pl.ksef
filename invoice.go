@@ -599,6 +599,15 @@ func (inv *Inv) parseInvoiceData(goblInv *bill.Invoice) error {
 		goblInv.IssueDate = date
 	}
 
+	// Parse the date of supply (P_6)
+	if inv.CompletionDate != "" {
+		date, err := parseDate(inv.CompletionDate)
+		if err != nil {
+			return fmt.Errorf("parsing completion date: %w", err)
+		}
+		goblInv.OperationDate = &date
+	}
+
 	goblInv.Code = cbc.Code(inv.SequentialNumber)
 
 	// Parse ordering period

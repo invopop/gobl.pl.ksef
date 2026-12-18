@@ -17,6 +17,7 @@
     "type": "standard",
     "code": "FV-001/2024/06",
     "issue_date": "2024-06-15",
+    "op_date": "2024-06-15",
     "currency": "PLN",
     "tax": {
       "prices_include": "VAT",

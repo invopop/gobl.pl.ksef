@@ -17,6 +17,7 @@
     "type": "credit-note",
     "code": "KOR/001/2026",
     "issue_date": "2026-02-23",
+    "op_date": "2026-02-09",
     "currency": "PLN",
     "preceding": [
       {
